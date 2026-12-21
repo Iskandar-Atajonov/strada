@@ -11,12 +11,12 @@
  *            |   |   |   |
  *            2   4   6          <- pull back
  *
- *  - Short throws: a gear is about 40 mouse pixels from the middle line, and
- *    the columns are about 70 pixels apart. Nothing is lost to a lag filter, so
- *    fast flicks count in full.
+ *  - Calm lever: at the default SENS 0.6 a gear is about 70 mouse pixels from the
+ *    middle line, and the columns are about 120 pixels apart. Nothing is lost to a
+ *    lag filter, so fast flicks count in full.
  *  - Too twitchy or too sluggish for your mouse? Press ] for shorter throws or
- *    [ for longer throws while you drive. The gate shows the new SENS value and
- *    the setting is remembered.
+ *    [ for longer throws while you drive (steps of 15%, SENS 0.15 - 4). The gate
+ *    shows the new SENS value and the setting is remembered.
  *  - To change column: pull out of the gear (you are in NEUTRAL), sweep
  *    sideways, push into a slot. You do not need to aim: the column nearest to
  *    the lever catches it, and a hard sweep to either end of the gate always
@@ -47,7 +47,7 @@
   window.__stradaMouseShifter = true;
 
   // ---- settings ---------------------------------------------------------
-  var SENS = 1.0;               // lever speed. Higher = shorter throws. Change it in the game with [ and ]
+  var SENS = 0.6;               // lever speed. Higher = shorter throws, lower = calmer lever. Change it in the game with [ and ]
   var COL_PX = 72;              // mouse travel between two columns
   var ROW_PX = 42;              // mouse travel from the middle line to the end of a slot
   var SEAT_IN = 0.52;           // push this far (share of ROW_PX) to engage a gear
@@ -306,16 +306,16 @@
   window.addEventListener("pointerdown", gesture, true);
 
   // [ and ] change the lever sensitivity while driving, and the value is remembered.
-  var SENS_KEY = "strada-mouse-shifter-sens";
+  var SENS_KEY = "strada-mouse-shifter-sens2"; // new name: an older saved value (made for the faster default) is ignored
   try {
     var savedSens = parseFloat(localStorage.getItem(SENS_KEY));
-    if (savedSens >= 0.3 && savedSens <= 4) SENS = savedSens;
+    if (savedSens >= 0.15 && savedSens <= 4) SENS = savedSens;
   } catch (e) { /* no storage: the default stays */ }
   window.addEventListener("keydown", function (e) {
     if ((e.code !== "BracketLeft" && e.code !== "BracketRight") || e.repeat) return;
     var g = game();
     if (!g || !usable(g)) return;
-    SENS = clamp(Math.round(SENS * (e.code === "BracketRight" ? 1.15 : 1 / 1.15) * 100) / 100, 0.3, 4);
+    SENS = clamp(Math.round(SENS * (e.code === "BracketRight" ? 1.15 : 1 / 1.15) * 100) / 100, 0.15, 4);
     try { localStorage.setItem(SENS_KEY, String(SENS)); } catch (err) {}
     msg.text = "SENS " + SENS.toFixed(2);
     msg.warn = false;
